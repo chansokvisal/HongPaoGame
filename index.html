@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky Hong Pao 2027 | So Natural & Australia's Own A2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="top">
+  <span class="brand" id="logo">So Natural <i>&amp;</i> Australia's Own A2</span>
+  <button id="soundBtn" class="chip" aria-pressed="true" aria-label="Sound on">🔊 Sound ON</button>
+</header>
+
+<main>
+<!-- Welcome -->
+<section id="welcome" class="screen">
+  <h1>🥛 So Natural Dairy Milk &amp; Australia's Own A2</h1>
+  <h2>🧧 Chinese New Year Lucky Hong Pao</h2>
+  <p class="sub">Celebrate Chinese New Year with us! Pick a lucky Hong Pao for your chance to win exciting prizes. You only have <b>3 lucky chances</b>, so choose wisely!</p>
+  <div class="stats2">
+    <div><b data-k="left">3</b><span>Remaining Chances</span></div>
+    <div><b data-k="pool">20</b><span>Remaining Winning Prizes</span></div>
+  </div>
+  <button id="startBtn" class="cta">Start Game</button>
+</section>
+
+<!-- Registration -->
+<section id="reg" class="screen" hidden>
+  <h2>🧧 Register to play</h2>
+  <p class="sub">Enter your details so we can contact you if you win.</p>
+  <form id="regForm" class="form">
+    <label>Name<input id="fName" required minlength="2" autocomplete="name"></label>
+    <label>Phone number<input id="fPhone" type="tel" required autocomplete="tel" placeholder="e.g. 012 345 678"></label>
+    <label>Facebook profile link<input id="fFb" type="url" required placeholder="https://www.facebook.com/yourname"></label>
+    <label class="chk"><input type="checkbox" required> I agree to be contacted about my prize and to the campaign terms.</label>
+    <p id="regMsg" class="banner err" role="alert"></p>
+    <button class="cta">Start playing</button>
+  </form>
+</section>
+
+<!-- Game -->
+<section id="game" class="screen" hidden>
+  <div class="hearts" id="hearts" aria-live="polite"></div>
+  <p class="chances" id="chances"></p>
+  <p id="banner" class="banner" role="status" hidden></p>
+  <div id="board" class="board" role="group" aria-label="Choose a Hong Pao"></div>
+
+  <div class="panels">
+    <section class="panel" aria-label="Dashboard">
+      <h3>📊 Live Dashboard</h3>
+      <dl class="dash">
+        <div><dt>Remaining Chances</dt><dd data-k="left">3</dd></div>
+        <div><dt>Winning Prizes Left</dt><dd data-k="pool">20</dd></div>
+        <div><dt>Total Plays</dt><dd data-k="total">0</dd></div>
+        <div><dt>Products Won</dt><dd data-k="pm">0</dd></div>
+        <div><dt>Merchandise Won</dt><dd data-k="mm">0</dd></div>
+        <div><dt>Thank You Count</dt><dd data-k="thanks">0</dd></div>
+        <div class="wide"><dt>Highest Prize</dt><dd id="high">—</dd></div>
+        <div class="wide"><dt>Last Prize</dt><dd id="last">—</dd></div>
+      </dl>
+    </section>
+    <section class="panel">
+      <h3>🥛 Product Collection</h3>
+      <ul id="coll" class="list"></ul>
+      <h3>🏆 Achievement Badges</h3>
+      <ul id="badges" class="badges"></ul>
+    </section>
+  </div>
+</section>
+</main>
+
+<div class="ticker" aria-label="Recent winners"><div id="tick"></div></div>
+
+<!-- Result popup -->
+<dialog id="result" aria-labelledby="rTitle"><div id="rBody"></div>
+  <div class="btns"><button class="cta sm" id="rContinue">Continue</button><button class="ghost" id="rClose">Close</button></div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

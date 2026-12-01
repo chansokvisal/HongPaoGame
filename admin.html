@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hong Pao organizer</title>
+<style>body{font:15px system-ui;margin:16px;max-width:1000px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}.on{background:#e6ffe6}input,button{font:inherit;padding:6px}#err{color:#c00}</style></head><body>
+<h1>Hong Pao organizer</h1>
+<div id="login"><input id="pw" type="password" placeholder="Admin password" aria-label="Admin password"> <button id="go">Log in</button></div><p id="err" role="alert"></p>
+<div id="main" hidden><p id="sum"></p>
+<label><input type="checkbox" id="en"> Game enabled</label> <button id="save">Save stock &amp; status</button> <button id="csv">Export CSV</button> <button id="rp">Reset all player attempts</button>
+<h2>Prize stock</h2><div id="stock"></div>
+<h2>Winners</h2><input id="q" placeholder="Search code, name, phone" aria-label="Search winners">
+<table><thead><tr><th>Code</th><th>Prize</th><th>Name</th><th>Phone</th><th>Facebook</th><th>Redeemed</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let pw='',D;
+async function api(fn,b={}){const r=await fetch(`${CFG.URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY},body:JSON.stringify({p_pw:pw,...b})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Error');return j}
+async function load(){try{D=await api('admin_wins');$('#login').hidden=true;$('#main').hidden=false;$('#err').textContent='';draw()}catch(e){$('#err').textContent=e.message}}
+function draw(){$('#sum').textContent=`Players: ${D.players} | Plays used: ${D.plays} | Winners: ${D.wins.length}`;$('#en').checked=D.enabled;
+ $('#stock').innerHTML=D.prizes.map(p=>`<label>${esc(p.name)} <input type="number" min="0" id="q_${p.id}" value="${p.qty}" style="width:70px"></label><br>`).join('');rows()}
+function rows(){const q=$('#q').value.toLowerCase();$('#rows').innerHTML=D.wins.filter(w=>JSON.stringify(w).toLowerCase().includes(q)).map(w=>`<tr class="${w.redeemed?'on':''}"><td>${w.code}</td><td>${esc(w.prize)}</td><td>${esc(w.name)}</td><td><a href="tel:${esc(w.phone)}">${esc(w.phone)}</a></td><td><a href="${esc(w.facebook)}" target="_blank" rel="noopener">Open profile</a></td><td>${w.redeemed?'Yes':`<button data-c="${w.code}">Mark redeemed</button>`}</td></tr>`).join('')}
+$('#go').onclick=()=>{pw=$('#pw').value;load()};$('#q').oninput=rows;
+$('#rows').onclick=e=>{const c=e.target.dataset.c;if(c)api('admin_redeem',{p_code:c}).then(load).catch(x=>alert(x.message))};
+$('#save').onclick=()=>api('admin_set',{p_qty:Object.fromEntries(D.prizes.map(p=>[p.id,+$('#q_'+p.id).value])),p_enabled:$('#en').checked}).then(load).catch(x=>alert(x.message));
+$('#rp').onclick=()=>confirm('Give every player 3 new chances?')&&api('admin_reset_plays').then(load);
+$('#csv').onclick=()=>{const t=[['code','prize','name','phone','facebook','redeemed','time'],...D.wins.map(w=>[w.code,w.prize,w.name,w.phone,w.facebook,w.redeemed,w.created_at])].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='winners.csv';a.click()};
+</script></body></html>
